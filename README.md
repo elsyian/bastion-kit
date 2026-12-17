@@ -1,7 +1,14 @@
 # 🛡️ bastion-kit
 
-A small collection of **example defensive security tools**, written in plain Python 3 (standard library only).
-These are made-up teaching/demo tools: readable, dependency-free, and meant to be a starting point, not production software.
+[![tests](https://github.com/elsyian/bastion-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/elsyian/bastion-kit/actions/workflows/tests.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+![type checked: mypy](https://img.shields.io/badge/type%20checked-mypy-2a6db2)
+![coverage ≥ 80%](https://img.shields.io/badge/coverage-%E2%89%A580%25-brightgreen)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
+
+A small collection of **defensive security utilities**, written in plain Python (standard library only).
+They are deliberately small and readable: a starting point to learn from and extend, not production software.
 
 | Tool | What it does |
 |------|--------------|
@@ -18,7 +25,7 @@ cd bastion-kit
 python -m tools.pwcheck "correct horse battery staple"
 ```
 
-No installation needed — Python 3.9+ is all you need.
+No installation needed — Python 3.10+ is all you need.
 
 ## Usage
 
@@ -70,11 +77,14 @@ Checks for `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Ty
 `X-Frame-Options` / `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, and flags
 information-leaking headers like `Server` and `X-Powered-By`.
 
-## Running tests
+## Running tests and checks
 
 ```bash
 python -m unittest discover -s tests -v
+python -m ruff check . && python -m ruff format --check . && python -m mypy tools
 ```
+
+CI runs the same checks on Python 3.10 and 3.12 and fails if coverage drops below 80%.
 
 ## Project layout
 
@@ -85,6 +95,10 @@ bastion-kit/
 ├── samples/        # sample log + header files for demos
 └── .github/        # CI workflow
 ```
+
+## Security
+
+Found a vulnerability? Please see [SECURITY.md](SECURITY.md) and report it privately.
 
 ## Disclaimer
 
