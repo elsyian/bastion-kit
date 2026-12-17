@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,8 +33,13 @@ def parse_raw(text: str) -> dict[str, str]:
 
 
 def fetch(url: str, timeout: float = 10.0) -> dict[str, str]:
-    req = urllib.request.Request(url, method="GET", headers={"User-Agent": "bastion-kit-headercheck/0.1"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    """Fetch response headers from an http(s) URL; other schemes (file:, ftp:) are refused."""
+    if urllib.parse.urlsplit(url).scheme.lower() not in {"http", "https"}:
+        raise ValueError(f"only http:// and https:// URLs are supported, got {url!r}")
+    req = urllib.request.Request(  # noqa: S310 - scheme validated above
+        url, method="GET", headers={"User-Agent": "bastion-kit-headercheck/0.2"}
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - scheme validated
         return {k.lower(): v for k, v in resp.headers.items()}
 
 
@@ -49,7 +55,9 @@ def audit(h: dict[str, str]) -> list[Finding]:
         except (IndexError, ValueError):
             max_age = 0
         if max_age < 15552000:
-            out.append(Finding("warn", "Strict-Transport-Security", f"max-age {max_age} is below 180 days"))
+            out.append(
+                Finding("warn", "Strict-Transport-Security", f"max-age {max_age} is below 180 days")
+            )
         else:
             out.append(Finding("ok", "Strict-Transport-Security", hsts))
 
@@ -57,7 +65,9 @@ def audit(h: dict[str, str]) -> list[Finding]:
     if not csp:
         out.append(Finding("fail", "Content-Security-Policy", "missing"))
     elif "'unsafe-inline'" in csp or "'unsafe-eval'" in csp:
-        out.append(Finding("warn", "Content-Security-Policy", "allows 'unsafe-inline' or 'unsafe-eval'"))
+        out.append(
+            Finding("warn", "Content-Security-Policy", "allows 'unsafe-inline' or 'unsafe-eval'")
+        )
     else:
         out.append(Finding("ok", "Content-Security-Policy", "present"))
 
@@ -66,15 +76,24 @@ def audit(h: dict[str, str]) -> list[Finding]:
     else:
         out.append(Finding("fail", "X-Content-Type-Options", "should be 'nosniff'"))
 
-    if "frame-ancestors" in (csp or "") or h.get("x-frame-options", "").upper() in {"DENY", "SAMEORIGIN"}:
+    if "frame-ancestors" in (csp or "") or h.get("x-frame-options", "").upper() in {
+        "DENY",
+        "SAMEORIGIN",
+    }:
         out.append(Finding("ok", "X-Frame-Options", "clickjacking protection present"))
     else:
         out.append(Finding("fail", "X-Frame-Options", "missing (or set CSP frame-ancestors)"))
 
-    out.append(Finding("ok", "Referrer-Policy", h["referrer-policy"]) if "referrer-policy" in h
-               else Finding("warn", "Referrer-Policy", "missing"))
-    out.append(Finding("ok", "Permissions-Policy", "present") if "permissions-policy" in h
-               else Finding("warn", "Permissions-Policy", "missing"))
+    out.append(
+        Finding("ok", "Referrer-Policy", h["referrer-policy"])
+        if "referrer-policy" in h
+        else Finding("warn", "Referrer-Policy", "missing")
+    )
+    out.append(
+        Finding("ok", "Permissions-Policy", "present")
+        if "permissions-policy" in h
+        else Finding("warn", "Permissions-Policy", "missing")
+    )
 
     for leaky in ("server", "x-powered-by", "x-aspnet-version"):
         value = h.get(leaky)
@@ -93,7 +112,9 @@ def main(argv: list[str] | None = None) -> int:
     src.add_argument("--file", help="file containing raw response headers")
     args = parser.parse_args(argv)
 
-    headers = parse_raw(Path(args.file).read_text(encoding="utf-8")) if args.file else fetch(args.url)
+    headers = (
+        parse_raw(Path(args.file).read_text(encoding="utf-8")) if args.file else fetch(args.url)
+    )
     findings = audit(headers)
 
     icons = {"ok": "[ OK ]", "warn": "[WARN]", "fail": "[FAIL]"}

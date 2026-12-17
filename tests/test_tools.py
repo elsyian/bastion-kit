@@ -42,7 +42,9 @@ class HashWatchTests(unittest.TestCase):
             (root / "sub" / "c.txt").write_text("new")
 
             diff = hashwatch.compare(before, hashwatch.scan(root))
-            self.assertEqual(diff, {"added": ["sub/c.txt"], "removed": ["b.txt"], "modified": ["a.txt"]})
+            self.assertEqual(
+                diff, {"added": ["sub/c.txt"], "removed": ["b.txt"], "modified": ["a.txt"]}
+            )
 
     def test_cli_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
@@ -74,6 +76,11 @@ class LogSentryTests(unittest.TestCase):
 
 
 class HeaderCheckTests(unittest.TestCase):
+    def test_fetch_refuses_non_http_schemes(self):
+        for url in ("file:///etc/passwd", "ftp://example.com/", "gopher://x"):
+            with self.assertRaises(ValueError):
+                headercheck.fetch(url)
+
     def test_sample_headers(self):
         h = headercheck.parse_raw((SAMPLES / "headers.txt").read_text(encoding="utf-8"))
         findings = {f.header: f for f in headercheck.audit(h)}
