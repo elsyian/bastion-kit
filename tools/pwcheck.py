@@ -15,9 +15,24 @@ import sys
 from dataclasses import asdict, dataclass, field
 
 COMMON_WORDS = {
-    "password", "passw0rd", "qwerty", "letmein", "welcome", "admin",
-    "iloveyou", "monkey", "dragon", "football", "baseball", "sunshine",
-    "princess", "master", "shadow", "hunter", "trustno1", "abc123",
+    "password",
+    "passw0rd",
+    "qwerty",
+    "letmein",
+    "welcome",
+    "admin",
+    "iloveyou",
+    "monkey",
+    "dragon",
+    "football",
+    "baseball",
+    "sunshine",
+    "princess",
+    "master",
+    "shadow",
+    "hunter",
+    "trustno1",
+    "abc123",
 }
 
 KEYBOARD_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890"]

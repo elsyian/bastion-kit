@@ -10,10 +10,9 @@ import argparse
 import json
 import re
 import sys
-from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Iterable
 
 FAILED = re.compile(
     r"Failed (?:password|publickey) for (?:invalid user )?(?P<user>\S+) from (?P<ip>[\d.:a-fA-F]+)"
@@ -63,8 +62,13 @@ def suspicious(stats: dict[str, SourceStats], threshold: int) -> list[SourceStat
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Detect SSH brute-force attempts.")
     parser.add_argument("logfile")
-    parser.add_argument("-t", "--threshold", type=int, default=5,
-                        help="failed attempts before an IP is flagged (default 5)")
+    parser.add_argument(
+        "-t",
+        "--threshold",
+        type=int,
+        default=5,
+        help="failed attempts before an IP is flagged (default 5)",
+    )
     parser.add_argument("--json", action="store_true", help="output JSON")
     args = parser.parse_args(argv)
 
@@ -80,7 +84,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Suspicious sources (>= {args.threshold} failed attempts):")
         for h in hits:
             note = "  ⚠ later succeeded!" if h.successes else ""
-            print(f"  {h.ip:<16} {h.failures:>4} failures  users: {', '.join(sorted(h.users))}{note}")
+            print(
+                f"  {h.ip:<16} {h.failures:>4} failures  users: {', '.join(sorted(h.users))}{note}"
+            )
     return 1 if hits else 0
 
 
